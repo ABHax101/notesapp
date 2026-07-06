@@ -376,7 +376,7 @@ function renderHome() {
             <h3>${escapeHtml(nb.title)}</h3>
             <p class="meta">
               ${nb.chapters.length} chapter${nb.chapters.length===1?'':'s'} · ${entryCount} entr${entryCount===1?'y':'ies'}<br>
-              ${wordCount} word${wordCount===1?'':'s'}
+              ${wordCount.toLocaleString()} word${wordCount===1?'':'s'}
             </p>
           </div>`;
         }).join('')}
@@ -678,7 +678,7 @@ function renderEntryEditor() {
     // Check Vditor text if fully ready, otherwise safely read straight from state
     const text = (vditor && vditorReady) ? vditor.getValue() : entry.body;
     const words = (text.trim().match(/\S+/g) || []).length;
-    wcEl.textContent = `${words} word${words===1?'':'s'}`;
+    wcEl.textContent = `${words.toLocaleString()} word${words===1?'':'s'}`;
   }
 
   titleEl.addEventListener('input', commit);

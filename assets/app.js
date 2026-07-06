@@ -364,6 +364,9 @@ function renderHome() {
       <div class="notebook-grid">
         ${notebooks.map(nb => {
           const entryCount = nb.chapters.reduce((s,c)=>s+c.entries.length,0);
+          const wordCount = nb.chapters.reduce((sum, ch) => {
+            return sum + ch.entries.reduce((es, e) => es + (e.body.trim().match(/\S+/g) || []).length, 0);
+          }, 0);
           return `
           <div class="notebook-card" data-open="${nb.id}">
             <div class="card-actions">
@@ -371,7 +374,10 @@ function renderHome() {
               <button class="btn-ghost btn-sm" data-delete-notebook="${nb.id}" title="Delete">✕</button>
             </div>
             <h3>${escapeHtml(nb.title)}</h3>
-            <p class="meta">${nb.chapters.length} chapter${nb.chapters.length===1?'':'s'} · ${entryCount} entr${entryCount===1?'y':'ies'}</p>
+            <p class="meta">
+              ${nb.chapters.length} chapter${nb.chapters.length===1?'':'s'} · ${entryCount} entr${entryCount===1?'y':'ies'}<br>
+              ${wordCount} word${wordCount===1?'':'s'}
+            </p>
           </div>`;
         }).join('')}
       </div>
@@ -628,8 +634,8 @@ function renderEntryEditor() {
         <label>Date</label>
         <input type="date" id="entryDate" value="${entry.date}">
       </div>
-      <div class="editor-body-wrap">
-        <textarea class="body" id="entryBody" placeholder="Start writing…">${escapeHtml(entry.body)}</textarea>
+      <div class="editor-body-wrap" style="min-height: 340px;">
+        <div id="entryBody"></div>
       </div>
     </div>
     <div class="editor-footer">
@@ -645,14 +651,18 @@ function renderEntryEditor() {
 
   const titleEl = document.getElementById('entryTitle');
   const dateEl = document.getElementById('entryDate');
-  const bodyEl = document.getElementById('entryBody');
   const wcEl = document.getElementById('wordCount');
   const mdEl = document.getElementById('mdPreview');
+
+  let vditor; // Declare the Vditor instance variable
 
   function commit() {
     entry.title = titleEl.value;
     entry.date = dateEl.value || todayISO();
-    entry.body = bodyEl.value;
+    
+    // Only grab value from Vditor if it is completely initialized
+    if (vditor && vditorReady) entry.body = vditor.getValue(); 
+    
     if (isNew) {
       ch.entries.push(entry);
       isNew = false;
@@ -665,16 +675,42 @@ function renderEntryEditor() {
   }
 
   function updateWordCount() {
-    const words = (bodyEl.value.trim().match(/\S+/g) || []).length;
+    // Check Vditor text if fully ready, otherwise safely read straight from state
+    const text = (vditor && vditorReady) ? vditor.getValue() : entry.body;
+    const words = (text.trim().match(/\S+/g) || []).length;
     wcEl.textContent = `${words} word${words===1?'':'s'}`;
   }
+
+  titleEl.addEventListener('input', commit);
+  dateEl.addEventListener('input', commit);
+
+  // Define a readiness tracker flag
+  let vditorReady = false;
+
+  // Initialize Vditor in Instant Rendering mode
+  vditor = new Vditor('entryBody', {
+    mode: 'ir',             
+    theme: 'dark',          
+    value: entry.body,      
+    placeholder: 'Start writing...',
+    cache: { enable: false }, 
+    toolbar: [],            
+    outline: { enable: false },
+    input: commit,           
+    after: () => {
+      vditorReady = true; 
+    }
+  });
+
+  updateWordCount();
+  updateMdPreview();
+
   function updateMdPreview() {
     mdEl.textContent = serializeMarkdown(nb);
   }
 
   titleEl.addEventListener('input', commit);
   dateEl.addEventListener('input', commit);
-  bodyEl.addEventListener('input', commit);
   updateWordCount();
   updateMdPreview();
 
@@ -714,6 +750,6 @@ render();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {/* fine if this fails, e.g. file:// */});
+    navigator.serviceWorker.register('/assets/sw.js').catch(() => {/* fine if this fails, e.g. file:// */});
   });
 }

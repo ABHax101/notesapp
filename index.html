@@ -6,11 +6,13 @@
 <meta name="theme-color" content="#14171c">
 <title>Раздумье</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Lora:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/vditor/vditor.css" />
+<script src="assets/vditor/vditor.min.js"></script>
 <style>
 :root{
   --ink:#14171c;
@@ -231,6 +233,15 @@ textarea.body::placeholder{color:var(--paper-faint);}
 .modal p{font-size:14px;color:var(--text);line-height:1.5;margin:0 0 18px;}
 .modal .modal-actions{display:flex;justify-content:flex-end;gap:8px;}
 
+/* Vditor overrides to match the paper aesthetic */
+.vditor { border: none !important; background: transparent !important; }
+.vditor-ir { padding: 0 !important; }
+.vditor-ir pre.vditor-reset:focus {background: transparent !important;}
+.vditor-ir pre.vditor-reset { 
+  font-family: var(--font-body) !important;font-size: 16.5px !important;line-height: 1.75 !important;color: var(--paper-text) !important;
+  background: transparent !important;
+}
+
 /* ---------- misc ---------- */
 .divider-note{
   text-align:center;color:var(--text-faint);font-size:12px;margin:22px 0;letter-spacing:.5px;
@@ -244,6 +255,6 @@ textarea.body::placeholder{color:var(--paper-faint);}
 </head>
 <body>
 <div id="app"></div>
-<script src="app.js"></script>
+<script src="assets/app.js"></script>
 </body>
 </html>
